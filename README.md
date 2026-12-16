@@ -37,6 +37,7 @@ La migration `supabase/migrations/20261216150000_enforce_private_profile_visibil
 
 - Le manifeste PWA, l'icône et le service worker sont présents.
 - Les politiques RLS de confidentialité ont été appliquées et vérifiées sur Supabase.
+- Les fonctions de déclencheur ne sont plus directement exécutables par les rôles clients ; les RPC qui exigent une session ont été retirées du rôle anonyme et les search_path signalés ont été fixés.
 - Le réglage Compte privé est relié au champ `profiles.is_private`.
 - Les notifications push nécessitent encore les clés VAPID et un expéditeur serveur.
 
