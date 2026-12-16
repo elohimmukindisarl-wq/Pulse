@@ -2483,7 +2483,13 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.message_group_m
           </div>
 
           <div id="settings-panel-notifications" class="settings-panel hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3">
-            <p class="text-xs text-slate-500">Ces préférences sont mémorisées sur cet appareil. Les notifications push en arrière-plan nécessitent encore une configuration serveur et navigateur.</p>
+            <p class="text-xs text-slate-500">Ces préférences sont mémorisées sur cet appareil. Pour recevoir des notifications push, configurez la clé publique VAPID ci-dessous puis activez les notifications dans l'écran Notifications.</p>
+            <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
+              <label for="pulse-vapid-public-key" class="block text-xs font-semibold">Clé publique VAPID</label>
+              <input id="pulse-vapid-public-key" type="text" autocomplete="off" spellcheck="false" placeholder="Clé publique VAPID (base64url)" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-2 text-xs">
+              <button type="button" onclick="app.savePushPublicKey()" class="w-full rounded-xl bg-brand-600 text-white py-2.5 text-xs font-bold">Enregistrer la clé publique</button>
+              <p class="text-[11px] text-slate-500">La clé privée VAPID ne doit jamais être saisie ici : elle doit rester dans les secrets du serveur Supabase. L'envoi effectif nécessite aussi un service d'envoi côté serveur.</p>
+            </div>
             <label class="flex items-center justify-between gap-3 py-2"><span class="text-sm font-medium">J'aime et réactions</span><input type="checkbox" data-local-setting="notify_likes" onchange="app.saveLocalSetting('notify_likes',this.checked)" class="w-5 h-5 accent-brand-600"></label>
             <label class="flex items-center justify-between gap-3 py-2 border-t border-slate-100 dark:border-slate-800"><span class="text-sm font-medium">Commentaires</span><input type="checkbox" data-local-setting="notify_comments" onchange="app.saveLocalSetting('notify_comments',this.checked)" class="w-5 h-5 accent-brand-600"></label>
             <label class="flex items-center justify-between gap-3 py-2 border-t border-slate-100 dark:border-slate-800"><span class="text-sm font-medium">Nouveaux abonnés</span><input type="checkbox" data-local-setting="notify_followers" onchange="app.saveLocalSetting('notify_followers',this.checked)" class="w-5 h-5 accent-brand-600"></label>
@@ -4325,6 +4331,21 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.message_group_m
         }
       }
 
+      savePushPublicKey() {
+        const input = document.getElementById('pulse-vapid-public-key');
+        const key = (input?.value || '').trim();
+        if (key && !/^[A-Za-z0-9_-]{80,100}$/.test(key)) {
+          return this.toast('Format de clé publique VAPID invalide.', 'error');
+        }
+        try {
+          localStorage.setItem('pulse_vapid_public_key', key);
+          window.PULSE_VAPID_PUBLIC_KEY = key;
+          this.toast(key ? 'Clé publique VAPID enregistrée sur cet appareil.' : 'Clé VAPID effacée.', 'success');
+        } catch (error) {
+          this.toast('Impossible d’enregistrer la clé : ' + error.message, 'error');
+        }
+      }
+
       async setPrivateAccount(enabled) {
         const toggle = document.getElementById('private-account-toggle');
         if (!this.currentUser || !this.currentProfile) {
@@ -4908,6 +4929,10 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.message_group_m
         if (category === 'privacy') {
           const privateToggle = document.getElementById('private-account-toggle');
           if (privateToggle) privateToggle.checked = !!this.currentProfile?.is_private;
+        }
+        if (category === 'notifications') {
+          const vapidInput = document.getElementById('pulse-vapid-public-key');
+          if (vapidInput) vapidInput.value = window.PULSE_VAPID_PUBLIC_KEY || localStorage.getItem('pulse_vapid_public_key') || '';
         }
         if (category === 'account') this.buildUserQr();
         if (category === 'monetization') this.renderMonetization();
@@ -10126,7 +10151,7 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.message_group_m
 
 <script>
 (function () {
-  window.PULSE_VAPID_PUBLIC_KEY = window.PULSE_VAPID_PUBLIC_KEY || '';
+  window.PULSE_VAPID_PUBLIC_KEY = window.PULSE_VAPID_PUBLIC_KEY || localStorage.getItem('pulse_vapid_public_key') || '';
   const fix = root => {
     (root.querySelectorAll ? root.querySelectorAll('img:not([loading])') : []).forEach(i => { i.loading = 'lazy'; i.decoding = 'async'; });
     (root.querySelectorAll ? root.querySelectorAll('button:not([aria-label])') : []).forEach(b => {
