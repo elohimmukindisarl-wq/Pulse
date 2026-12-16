@@ -47,6 +47,10 @@ La migration `supabase/migrations/20261216150000_enforce_private_profile_visibil
 - Vérification syntaxique des scripts JavaScript intégrés avec Node.js.
 - Aucune clé service-role ni clé secrète Gemini détectée dans le fichier examiné. La clé publique Supabase et l'App ID Agora sont visibles côté client, ce qui est attendu pour ces identifiants publics.
 
+## Vérifications de sécurité restantes
+
+Le dernier contrôle Supabase signale encore 32 fonctions `SECURITY DEFINER` exécutables par des utilisateurs connectés : elles doivent être auditées individuellement avant de modifier leurs droits, car plusieurs sont utilisées par les fonctions sociales et d'administration. La fonction publique `username_available(text)` reste volontairement accessible pour le formulaire d'inscription. La protection des mots de passe compromis est désactivée dans Auth et doit être activée dans le tableau de bord Supabase.
+
 ## Important
 
 Ce dépôt contient l'application front-end. Il ne remplace pas les migrations SQL, les Edge Functions, les secrets du projet Supabase, ni la configuration des fournisseurs externes. Tester les parcours d'inscription, publication, médias, StoreApp, publicités, paiement, notifications et Live sur le projet connecté avant la mise en production.
