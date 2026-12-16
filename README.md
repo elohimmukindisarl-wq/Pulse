@@ -12,12 +12,33 @@ L'application utilise le projet Supabase configuré dans son écran de connexion
 
 **Ne jamais placer** de clé `service_role`, `sb_secret_...`, certificat Agora, secret Gemini ou secret de paiement dans le HTML, dans Git ou dans une variable exposée au navigateur. Les opérations privilégiées doivent rester dans des Edge Functions avec vérification d'identité et d'autorisations.
 
+## Installation mobile et notifications
+
+Le projet inclut un manifeste PWA (`manifest.webmanifest`), une icône (`icon.svg`) et un service worker (`sw.js`). Le service worker met en cache l'interface pour un rechargement hors ligne et affiche les notifications push reçues.
+
+Pour activer l'abonnement push :
+1. Générer une paire de clés VAPID.
+2. Saisir uniquement la clé publique dans Paramètres → Notifications.
+3. Conserver la clé privée dans les secrets du serveur Supabase, jamais dans le navigateur.
+4. Déployer/configurer un expéditeur push côté serveur. Le service worker affiche les notifications reçues, mais l'expédition n'est pas encore automatisée par les événements sociaux.
+
+## Confidentialité
+
+La migration `supabase/migrations/20261216150000_enforce_private_profile_visibility.sql` applique la visibilité des profils privés et des publications au niveau RLS. Les utilisateurs voient leurs propres profils, les profils publics et ceux des membres qu'ils suivent. Le réglage Compte privé est relié à `profiles.is_private`.
+
 ## Déploiement Netlify
 
 - Build command : laisser vide.
 - Publish directory : `.`.
 - Le fichier `netlify.toml` contient la configuration statique et quelques en-têtes de sécurité.
 - Activer HTTPS et vérifier les variables et fonctions côté serveur avant d'ouvrir le service au public.
+
+## Contrôles effectués sur le projet
+
+- Le manifeste PWA, l'icône et le service worker sont présents.
+- Les politiques RLS de confidentialité ont été appliquées et vérifiées sur Supabase.
+- Le réglage Compte privé est relié au champ `profiles.is_private`.
+- Les notifications push nécessitent encore les clés VAPID et un expéditeur serveur.
 
 ## Contrôles effectués sur le fichier source
 
