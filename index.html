@@ -2471,7 +2471,12 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.message_group_m
           </div>
 
           <div id="settings-panel-privacy" class="settings-panel hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3">
-            <div class="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-amber-800 dark:text-amber-300"><strong>À savoir :</strong> les règles de confidentialité doivent être imposées par Supabase côté serveur. Le mode compte privé et les restrictions de visibilité ne sont pas encore activés ; aucun simple réglage local ne sécurise votre profil.</div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3 text-xs text-slate-600 dark:text-slate-300">Quand le compte est privé, seules les personnes qui vous suivent peuvent voir vos publications et les détails de votre profil. Votre propre compte conserve toujours l'accès à son contenu.</div>
+            <label class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-700 p-4 cursor-pointer">
+              <span><strong class="block text-sm">Compte privé</strong><span class="block text-xs text-slate-500 mt-1">Limiter l'accès à votre profil et vos publications aux abonnés.</span></span>
+              <input id="private-account-toggle" type="checkbox" onchange="app.setPrivateAccount(this.checked)" class="w-5 h-5 accent-brand-600">
+            </label>
+            <p class="text-[11px] text-slate-500">Ce réglage est appliqué par les règles de sécurité Supabase, pas seulement sur cet appareil.</p>
             <button onclick="app.openReset()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-left"><span class="font-semibold text-sm block">Réinitialiser mon mot de passe</span><span class="text-xs text-slate-500">Demander un lien sécurisé par e-mail.</span></button>
             <button onclick="app.signOut()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-left"><span class="font-semibold text-sm block">Se déconnecter</span><span class="text-xs text-slate-500">Fermer cette session sur l'appareil.</span></button>
           </div>
@@ -4319,6 +4324,36 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.message_group_m
         }
       }
 
+      async setPrivateAccount(enabled) {
+        const toggle = document.getElementById('private-account-toggle');
+        if (!this.currentUser || !this.currentProfile) {
+          if (toggle) toggle.checked = false;
+          return this.toast('Connectez-vous pour modifier la confidentialité.', 'error');
+        }
+        const previous = !!this.currentProfile.is_private;
+        if (toggle) toggle.disabled = true;
+        try {
+          const { error } = await this.supabase
+            .from('profiles')
+            .update({ is_private: !!enabled })
+            .eq('id', this.currentUser.id);
+          if (error) throw error;
+          this.currentProfile = { ...this.currentProfile, is_private: !!enabled };
+          this.profiles = (this.profiles || []).map(profile =>
+            profile.id === this.currentUser.id ? { ...profile, is_private: !!enabled } : profile
+          );
+          this.toast(enabled
+            ? 'Compte privé activé. La visibilité est protégée par Supabase.'
+            : 'Compte public activé.', 'success');
+          await this.refreshData(false);
+        } catch (error) {
+          if (toggle) toggle.checked = previous;
+          this.toast('Impossible de modifier la confidentialité : ' + error.message, 'error');
+        } finally {
+          if (toggle) toggle.disabled = false;
+        }
+      }
+
       // -------------------------------------------------------------------
       // 5. UTILITAIRES UI, THÈME, NAVIGATION & MODALES
       // -------------------------------------------------------------------
@@ -4869,6 +4904,10 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.message_group_m
         panel.classList.remove('hidden');
         document.getElementById('settings-detail-title').textContent = titles[category] || 'Paramètres';
         this.refreshSettingsSummary();
+        if (category === 'privacy') {
+          const privateToggle = document.getElementById('private-account-toggle');
+          if (privateToggle) privateToggle.checked = !!this.currentProfile?.is_private;
+        }
         if (category === 'account') this.buildUserQr();
         if (category === 'monetization') this.renderMonetization();
         if (category === 'premium') this.loadPremiumStatus();
