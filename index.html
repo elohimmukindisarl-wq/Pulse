@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#17121a">
-  <title>Pulse — Réseau Social (100% Supabase)</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>Pulse — Réseau Social</title>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -10115,15 +10116,11 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.message_group_m
       const g = x.createLinearGradient(0, 0, n, n); g.addColorStop(0, '#7c3aed'); g.addColorStop(1, '#db2777');
       x.fillStyle = g; x.fillRect(0, 0, n, n); x.fillStyle = '#fff'; x.font = 'bold ' + n * 0.56 + 'px sans-serif';
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('P', n / 2, n / 2 + n * 0.03); return c.toDataURL('image/png'); };
-    const manifest = { name: 'Pulse', short_name: 'Pulse', lang: 'fr', start_url: location.href.split('#')[0],
-      scope: location.href.replace(/[^/]*$/, ''), display: 'standalone', background_color: '#17121a', theme_color: '#17121a',
-      icons: [192, 512].map(n => ({ src: mk(n), sizes: n + 'x' + n, type: 'image/png', purpose: 'any maskable' })) };
-    const link = document.createElement('link'); link.rel = 'manifest';
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
-    document.head.appendChild(link);
     const ai = document.createElement('link'); ai.rel = 'apple-touch-icon'; ai.href = mk(180); document.head.appendChild(ai);
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
-  } catch (e) {}
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Pulse service worker:', error));
+    }
+  } catch (e) { console.warn('Pulse PWA initialization:', e); }
 })();
 </script>
 
