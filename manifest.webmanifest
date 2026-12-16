@@ -1,0 +1,24 @@
+{
+  "name": "Pulse Social",
+  "short_name": "Pulse",
+  "description": "Le réseau social Pulse.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17121a",
+  "theme_color": "#17121a",
+  "categories": [
+    "social",
+    "communication"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
